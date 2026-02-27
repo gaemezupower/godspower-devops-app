@@ -1,0 +1,687 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Godspower's DevOps &amp; Cloud Class App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2235;
+            --bg-card-hover: #1f2a40;
+            --accent-cyan: #06d6a0;
+            --accent-blue: #118ab2;
+            --accent-purple: #8338ec;
+            --accent-orange: #ff6b35;
+            --accent-pink: #ef476f;
+            --accent-yellow: #ffd166;
+            --text-primary: #f0f4f8;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #2a3650;
+            --glow-cyan: rgba(6, 214, 160, 0.15);
+            --glow-blue: rgba(17, 138, 178, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(rgba(6, 214, 160, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 214, 160, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: 0;
+            animation: orbFloat 15s ease-in-out infinite;
+        }
+        .orb-1 { width: 400px; height: 400px; background: var(--accent-purple); top: -100px; right: -100px; }
+        .orb-2 { width: 350px; height: 350px; background: var(--accent-cyan); bottom: -50px; left: -100px; animation-delay: -5s; }
+        .orb-3 { width: 250px; height: 250px; background: var(--accent-blue); top: 50%; left: 50%; animation-delay: -10s; }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeUp 0.8s ease-out;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.1), rgba(17, 138, 178, 0.1));
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 0.5rem 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .header-badge .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.5); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 8px rgba(6, 214, 160, 0); }
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.15;
+            margin-bottom: 0.75rem;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Status bar */
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.8s ease-out 0.1s both;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.green { background: var(--accent-cyan); }
+        .status-dot.blue { background: var(--accent-blue); }
+        .status-dot.purple { background: var(--accent-purple); }
+
+        /* Cards grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(6, 214, 160, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover::before { opacity: 1; }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon.cyan { background: var(--glow-cyan); color: var(--accent-cyan); }
+        .card-icon.blue { background: var(--glow-blue); color: var(--accent-blue); }
+        .card-icon.purple { background: rgba(131, 56, 236, 0.15); color: var(--accent-purple); }
+        .card-icon.orange { background: rgba(255, 107, 53, 0.15); color: var(--accent-orange); }
+        .card-icon.pink { background: rgba(239, 71, 111, 0.15); color: var(--accent-pink); }
+        .card-icon.yellow { background: rgba(255, 209, 102, 0.15); color: var(--accent-yellow); }
+
+        .card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .card-endpoint {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(6, 214, 160, 0.08);
+            border: 1px solid rgba(6, 214, 160, 0.2);
+            border-radius: 8px;
+            padding: 0.4rem 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .card-endpoint:hover {
+            background: rgba(6, 214, 160, 0.15);
+            border-color: var(--accent-cyan);
+        }
+
+        /* System monitor */
+        .monitor {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.8s ease-out 0.3s both;
+        }
+
+        .monitor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .monitor-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .monitor-refresh {
+            background: rgba(6, 214, 160, 0.1);
+            border: 1px solid rgba(6, 214, 160, 0.2);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .monitor-refresh:hover {
+            background: rgba(6, 214, 160, 0.2);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .metric-box {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-value.cyan { color: var(--accent-cyan); }
+        .metric-value.blue { color: var(--accent-blue); }
+        .metric-value.purple { color: var(--accent-purple); }
+        .metric-value.orange { color: var(--accent-orange); }
+        .metric-value.pink { color: var(--accent-pink); }
+
+        .metric-unit {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 3px;
+            margin-top: 0.75rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease-out;
+        }
+
+        .progress-fill.cyan { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); }
+        .progress-fill.purple { background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+        .progress-fill.orange { background: linear-gradient(90deg, var(--accent-orange), var(--accent-yellow)); }
+
+        /* Terminal */
+        .terminal {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.8s ease-out 0.4s both;
+        }
+
+        .terminal-bar {
+            background: #161b22;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .terminal-dot.red { background: #ff5f57; }
+        .terminal-dot.yellow { background: #febc2e; }
+        .terminal-dot.green { background: #28c840; }
+
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .terminal-body {
+            padding: 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.8;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .terminal-line { margin-bottom: 0.25rem; }
+        .t-green { color: var(--accent-cyan); }
+        .t-blue { color: var(--accent-blue); }
+        .t-purple { color: var(--accent-purple); }
+        .t-yellow { color: var(--accent-yellow); }
+        .t-gray { color: var(--text-muted); }
+        .t-white { color: var(--text-primary); }
+        .t-orange { color: var(--accent-orange); }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: var(--accent-cyan);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            border-top: 1px solid var(--border);
+            animation: fadeUp 0.8s ease-out 0.5s both;
+        }
+
+        .footer p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        .footer-tech {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .footer-tech span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .status-bar { gap: 1rem; }
+            .container { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-badge">
+                <span class="pulse"></span>
+                PRODUCTION READY &bull; CONTAINERIZED &bull; CLOUD-NATIVE
+            </div>
+            <h1>Godspower's DevOps &amp;<br>Cloud Class App</h1>
+            <p>A production-grade Django application built with modern DevOps practices — containerized, monitored, and cloud-ready.</p>
+        </header>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot green"></span>
+                <span id="health-status">Checking health...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot blue"></span>
+                <span id="container-status">Detecting runtime...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot purple"></span>
+                <span id="version-status">v1.0.0</span>
+            </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="grid">
+            <div class="card" style="animation: fadeUp 0.8s ease-out 0.15s both;">
+                <div class="card-icon cyan">&#9825;</div>
+                <h3>Health Check Endpoint</h3>
+                <p>Kubernetes-ready liveness and readiness probe. Returns JSON status for orchestration platforms and load balancers.</p>
+                <a href="/api/health/" class="card-endpoint" target="_blank">GET /api/health/ &rarr;</a>
+            </div>
+
+            <div class="card" style="animation: fadeUp 0.8s ease-out 0.2s both;">
+                <div class="card-icon purple">&#9783;</div>
+                <h3>Prometheus Metrics</h3>
+                <p>Exposes CPU, memory, and disk metrics in Prometheus format. Plug directly into Grafana dashboards for real-time monitoring.</p>
+                <a href="/api/metrics/" class="card-endpoint" target="_blank">GET /api/metrics/ &rarr;</a>
+            </div>
+
+            <div class="card" style="animation: fadeUp 0.8s ease-out 0.25s both;">
+                <div class="card-icon blue">&#9881;</div>
+                <h3>System Information</h3>
+                <p>Full system introspection — OS, CPU, memory, disk, container detection. Essential for debugging deployments across environments.</p>
+                <a href="/api/sysinfo/" class="card-endpoint" target="_blank">GET /api/sysinfo/ &rarr;</a>
+            </div>
+
+            <div class="card" style="animation: fadeUp 0.8s ease-out 0.3s both;">
+                <div class="card-icon orange">&#9878;</div>
+                <h3>Configuration API</h3>
+                <p>Inspect application configuration, feature flags, and active DevOps stack details. 12-factor app compliant via environment variables.</p>
+                <a href="/api/config/" class="card-endpoint" target="_blank">GET /api/config/ &rarr;</a>
+            </div>
+
+            <div class="card" style="animation: fadeUp 0.8s ease-out 0.35s both;">
+                <div class="card-icon pink">&#9830;</div>
+                <h3>Docker Containerization</h3>
+                <p>Multi-stage Dockerfile with non-root user, health checks, production Gunicorn server, and optimized layer caching.</p>
+                <span class="card-endpoint">Dockerfile included</span>
+            </div>
+
+            <div class="card" style="animation: fadeUp 0.8s ease-out 0.4s both;">
+                <div class="card-icon yellow">&#9733;</div>
+                <h3>CI/CD Ready</h3>
+                <p>GitHub Actions workflow included. Auto-build, test, and push Docker images on every push to main. Cloud deployment ready.</p>
+                <span class="card-endpoint">.github/workflows/</span>
+            </div>
+        </div>
+
+        <!-- Live System Monitor -->
+        <div class="monitor">
+            <div class="monitor-header">
+                <h2>&#9632; Live System Monitor</h2>
+                <button class="monitor-refresh" onclick="fetchMetrics()">&#8634; Refresh</button>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-label">CPU Usage</div>
+                    <div class="metric-value cyan" id="cpu-value">--</div>
+                    <div class="metric-unit">percent</div>
+                    <div class="progress-bar"><div class="progress-fill cyan" id="cpu-bar" style="width: 0%"></div></div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Memory</div>
+                    <div class="metric-value blue" id="mem-value">--</div>
+                    <div class="metric-unit">percent used</div>
+                    <div class="progress-bar"><div class="progress-fill purple" id="mem-bar" style="width: 0%"></div></div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Disk</div>
+                    <div class="metric-value purple" id="disk-value">--</div>
+                    <div class="metric-unit">percent used</div>
+                    <div class="progress-bar"><div class="progress-fill orange" id="disk-bar" style="width: 0%"></div></div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Python</div>
+                    <div class="metric-value orange" id="python-value">--</div>
+                    <div class="metric-unit">version</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Hostname</div>
+                    <div class="metric-value pink" id="hostname-value" style="font-size:1rem;word-break:break-all;">--</div>
+                    <div class="metric-unit">container id</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terminal -->
+        <div class="terminal">
+            <div class="terminal-bar">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="terminal-title">godspower@devops-cloud ~ bash</span>
+            </div>
+            <div class="terminal-body" id="terminal-body">
+                <div class="terminal-line"><span class="t-green">godspower@cloud</span><span class="t-white">:</span><span class="t-blue">~</span><span class="t-white">$ docker run godspower-devops-app</span></div>
+                <div class="terminal-line"><span class="t-gray">[INFO] Starting Gunicorn with 4 workers...</span></div>
+                <div class="terminal-line"><span class="t-gray">[INFO] Collecting static files...</span></div>
+                <div class="terminal-line"><span class="t-green">[OK]</span><span class="t-white"> Static files collected successfully</span></div>
+                <div class="terminal-line"><span class="t-green">[OK]</span><span class="t-white"> Health check endpoint: /api/health/</span></div>
+                <div class="terminal-line"><span class="t-green">[OK]</span><span class="t-white"> Metrics endpoint: /api/metrics/</span></div>
+                <div class="terminal-line"><span class="t-green">[OK]</span><span class="t-white"> System info endpoint: /api/sysinfo/</span></div>
+                <div class="terminal-line"><span class="t-yellow">[READY]</span><span class="t-white"> Server listening on 0.0.0.0:8000</span></div>
+                <div class="terminal-line" id="terminal-live"></div>
+                <div class="terminal-line"><span class="t-green">godspower@cloud</span><span class="t-white">:</span><span class="t-blue">~</span><span class="t-white">$ </span><span class="cursor-blink"></span></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with &#9829; by <strong>Godspower</strong> &bull; DevOps &amp; Cloud Engineering Class</p>
+            <div class="footer-tech">
+                <span>Python 3.12</span>
+                <span>Django 5</span>
+                <span>Docker</span>
+                <span>Gunicorn</span>
+                <span>WhiteNoise</span>
+                <span>Prometheus</span>
+                <span>GitHub Actions</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        async function fetchMetrics() {
+            try {
+                const res = await fetch('/api/sysinfo/');
+                const data = await res.json();
+
+                document.getElementById('cpu-value').textContent = data.cpu.usage_percent + '%';
+                document.getElementById('cpu-bar').style.width = data.cpu.usage_percent + '%';
+
+                document.getElementById('mem-value').textContent = data.memory.usage_percent + '%';
+                document.getElementById('mem-bar').style.width = data.memory.usage_percent + '%';
+
+                document.getElementById('disk-value').textContent = data.disk.usage_percent + '%';
+                document.getElementById('disk-bar').style.width = data.disk.usage_percent + '%';
+
+                document.getElementById('python-value').textContent = data.python_version;
+                document.getElementById('hostname-value').textContent = data.hostname;
+
+                // Update status bar
+                document.getElementById('container-status').textContent =
+                    data.container.is_containerized ? 'Docker Container' : 'Native Runtime';
+                document.getElementById('health-status').textContent = 'All Systems Operational';
+
+                // Add terminal line
+                const now = new Date().toLocaleTimeString();
+                const liveLine = document.getElementById('terminal-live');
+                liveLine.innerHTML = `<span class="t-gray">[${now}]</span> <span class="t-green">[METRICS]</span> <span class="t-white">CPU: ${data.cpu.usage_percent}% | MEM: ${data.memory.usage_percent}% | DISK: ${data.disk.usage_percent}%</span>`;
+
+            } catch (err) {
+                document.getElementById('health-status').textContent = 'Connection Error';
+                console.error('Fetch error:', err);
+            }
+        }
+
+        // Health check
+        async function checkHealth() {
+            try {
+                const res = await fetch('/api/health/');
+                const data = await res.json();
+                document.getElementById('health-status').textContent =
+                    data.status === 'healthy' ? 'All Systems Operational' : 'Degraded';
+                document.getElementById('version-status').textContent = 'v' + data.version;
+            } catch (e) {
+                document.getElementById('health-status').textContent = 'Offline';
+            }
+        }
+
+        // Initial load
+        checkHealth();
+        fetchMetrics();
+
+        // Auto-refresh every 10s
+        setInterval(fetchMetrics, 10000);
+    </script>
+</body>
+</html>
